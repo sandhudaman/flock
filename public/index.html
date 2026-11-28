@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Flock</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --ink: #1c1915;
+      --accent: #0f6e6b;
+      --rule: #d9d3c7;
+      --muted: #5e584e;
+      --danger: #8c3a32;
+      --paper: #fbf9f4;
+      --wash: #e8e2d6;
+    }
+
+    * { box-sizing: border-box; }
+
+    [hidden] { display: none !important; }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 17px;
+      line-height: 1.45;
+    }
+
+    button, input, select { font: inherit; color: inherit; }
+
+    button {
+      background: var(--paper);
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      padding: 0.4rem 0.8rem;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #f4f1ea;
+      font-weight: 600;
+    }
+
+    button:hover { background: var(--wash); }
+
+    button.primary:hover { background: #0c5c59; }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .wordmark {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 500;
+      font-size: 1.85rem;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 500;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      font-weight: 650;
+      margin: 0;
+    }
+
+    #login {
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+    }
+
+    .login-panel { width: min(100%, 22rem); }
+
+    .login-panel .wordmark { font-size: 2.6rem; }
+
+    .lede {
+      margin: 0.4rem 0 1.4rem;
+      color: var(--muted);
+    }
+
+    #shell {
+      display: flex;
+      height: 100%;
+      min-height: 100%;
+    }
+
+    aside {
+      flex: 0 0 200px;
+      width: 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+      padding: 1.25rem 1rem 1.1rem;
+      border-right: 1px solid var(--rule);
+    }
+
+    nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    nav button {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border-color: transparent;
+      padding: 0.45rem 0.55rem;
+    }
+
+    nav button:hover { background: var(--wash); }
+
+    nav button[aria-current="page"] {
+      background: var(--wash);
+      color: var(--accent);
+      font-weight: 650;
+      box-shadow: inset 2px 0 0 var(--accent);
+    }
+
+    #logout { margin-top: auto; }
+
+    #main {
+      flex: 1;
+      min-width: 0;
+      overflow: auto;
+      padding: 1.75rem 2rem 3rem;
+    }
+
+    .view-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.65rem;
+    }
+
+    .status {
+      min-height: 1.3rem;
+      margin: 0 0 0.9rem;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .status.error { color: var(--danger); }
+
+    .connect-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.7rem;
+      max-width: 32rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      width: 100%;
+    }
+
+    .field label, .check { font-size: 0.95rem; }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="password"],
+    select {
+      width: 100%;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      padding: 0.48rem 0.6rem;
+    }
+
+    input::placeholder { color: #8a8376; }
+
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .check input { width: auto; margin: 0; }
+
+    .account {
+      border-top: 1px solid var(--rule);
+      padding: 0.9rem 0;
+    }
+
+    .account:last-child { border-bottom: 1px solid var(--rule); }
+
+    .account-head {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.6rem 0.8rem;
+    }
+
+    .provider { color: var(--muted); font-size: 0.95rem; }
+
+    .actions {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .cal-list {
+      list-style: none;
+      margin: 0.45rem 0 0;
+      padding: 0;
+    }
+
+    .cal-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.18rem 0;
+    }
+
+    .flag { color: var(--muted); font-size: 0.92rem; white-space: nowrap; }
+
+    .empty { color: var(--muted); margin: 0.75rem 0; }
+
+    .add-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+      border-top: 1px solid var(--rule);
+      padding-top: 1.2rem;
+    }
+
+    .add-grid h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 500;
+      font-size: 1.35rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .card {
+      border: 1px solid var(--rule);
+      padding: 0.9rem 1rem 1rem;
+      margin: 0 0 0.75rem;
+    }
+
+    .card h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 500;
+      font-size: 1.28rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .meta { margin: 0.15rem 0; color: var(--muted); }
+
+    .summary { margin: 0.55rem 0 0; white-space: pre-wrap; }
+
+    .card button { margin-top: 0.8rem; }
+
+    .counts { margin: 0 0 0.8rem; }
+
+    .lines, .activity {
+      list-style: none;
+      margin: 0 0 1rem;
+      padding: 0;
+    }
+
+    .lines li, .activity li {
+      display: grid;
+      grid-template-columns: 6.5rem 1fr;
+      gap: 0.75rem;
+      border-top: 1px solid var(--rule);
+      padding: 0.45rem 0;
+    }
+
+    .activity li { grid-template-columns: 13rem 1fr; }
+
+    .op { color: var(--accent); }
+
+    .row-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+    @media (max-width: 720px) {
+      #shell { flex-direction: column; height: auto; }
+      aside {
+        width: auto;
+        flex-basis: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      nav { flex-direction: row; flex-wrap: wrap; }
+      nav button { width: auto; }
+      #logout { margin-top: 0.4rem; }
+      #main { padding: 1.25rem 1rem 2.5rem; }
+      .lines li, .activity li { grid-template-columns: 1fr; }
+      .actions { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="login" hidden>
+    <form id="login-form" class="login-panel stack">
+      <h1 class="wordmark">Flock</h1>
+      <p class="lede">Personal calendar sync.</p>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <p id="login-error" class="status error" role="alert"></p>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+  </div>
+
+  <div id="shell" hidden>
+    <aside>
+      <p class="wordmark">Flock</p>
+      <nav aria-label="Primary">
+        <button type="button" data-view="calendars">Calendars</button>
+        <button type="button" data-view="syncs">Syncs</button>
+        <button type="button" data-view="activity">Activity</button>
+      </nav>
+      <button type="button" id="logout">Log out</button>
+    </aside>
+
+    <main id="main">
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <section id="calendars-view">
+        <div class="view-head">
+          <h1>Calendars</h1>
+        </div>
+        <div class="connect-row">
+          <button type="button" id="connect-google">Connect Google</button>
+          <button type="button" id="connect-microsoft">Connect Microsoft</button>
+        </div>
+        <div id="account-list"></div>
+        <div class="add-grid">
+          <section>
+            <h2>CalDAV</h2>
+            <form id="caldav-form" class="stack">
+              <div class="field">
+                <label for="caldav-label">Label</label>
+                <input id="caldav-label" name="label" type="text" autocomplete="off" required>
+              </div>
+              <div class="field">
+                <label for="caldav-server">Server URL</label>
+                <input id="caldav-server" name="server_url" type="url" placeholder="https://caldav.icloud.com" spellcheck="false" required>
+              </div>
+              <div class="field">
+                <label for="caldav-username">Username</label>
+                <input id="caldav-username" name="username" type="text" autocomplete="username" spellcheck="false" required>
+              </div>
+              <div class="field">
+                <label for="caldav-password">App password</label>
+                <input id="caldav-password" name="password" type="password" autocomplete="off" required>
+              </div>
+              <button class="primary" type="submit">Add CalDAV account</button>
+            </form>
+          </section>
+          <section>
+            <h2>ICS</h2>
+            <form id="ics-form" class="stack">
+              <div class="field">
+                <label for="ics-label">Label</label>
+                <input id="ics-label" name="label" type="text" autocomplete="off" required>
+              </div>
+              <div class="field">
+                <label for="ics-url">HTTPS URL</label>
+                <input id="ics-url" name="url" type="url" placeholder="https://example.com/calendar.ics" spellcheck="false" required>
+              </div>
+              <button class="primary" type="submit">Add ICS feed</button>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <section id="syncs-view" hidden>
+        <div class="view-head">
+          <h1>Syncs</h1>
+          <button type="button" id="new-sync">New sync</button>
+        </div>
+        <form id="flow-form" class="stack" hidden>
+          <div class="field">
+            <label for="flow-name">Name</label>
+            <input id="flow-name" name="name" type="text" required>
+          </div>
+          <div class="field">
+            <label for="calendar-a">Calendar A</label>
+            <select id="calendar-a" name="calendar_a" required></select>
+          </div>
+          <div class="field">
+            <label for="calendar-b">Calendar B</label>
+            <select id="calendar-b" name="calendar_b" required></select>
+          </div>
+          <div class="field">
+            <label for="flow-direction">Direction</label>
+            <select id="flow-direction" name="direction">
+              <option value="a_to_b">A to B</option>
+              <option value="b_to_a">B to A</option>
+              <option value="both">Both ways</option>
+            </select>
+          </div>
+          <label class="check"><input type="checkbox" name="busy_only" value="true"> Busy only</label>
+          <label class="check"><input type="checkbox" name="ignore_all_day" value="true"> Ignore all-day</label>
+          <label class="check"><input type="checkbox" name="propagate_deletes" value="true" checked> Propagate deletes</label>
+          <div class="field">
+            <label for="flow-interval">Interval</label>
+            <select id="flow-interval" name="interval_minutes">
+              <option value="15">15 minutes</option>
+              <option value="30" selected>30 minutes</option>
+              <option value="60">60 minutes</option>
+            </select>
+          </div>
+          <p id="flow-hint" class="empty" hidden></p>
+          <div class="row-actions">
+            <button class="primary" type="submit">Create sync</button>
+            <button type="button" id="flow-cancel">Cancel</button>
+          </div>
+        </form>
+        <div id="flow-list"></div>
+      </section>
+
+      <section id="preview-view" hidden>
+        <div class="view-head">
+          <h1 id="preview-title">Preview</h1>
+          <button type="button" id="back-syncs">Back to syncs</button>
+        </div>
+        <p id="preview-counts" class="counts"></p>
+        <ul id="preview-lines" class="lines"></ul>
+        <p id="preview-more" class="empty"></p>
+        <button type="button" class="primary" id="apply" disabled>Apply these changes</button>
+      </section>
+
+      <section id="activity-view" hidden>
+        <div class="view-head">
+          <h1>Activity</h1>
+        </div>
+        <div id="activity-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        view: "calendars",
+        accounts: [],
+        calendars: [],
+        flows: [],
+        activity: [],
+        previewId: null,
+        preview: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function setStatus(text, isError) {
+        const el = $("status");
+        el.textContent = text || "";
+        el.classList.toggle("error", Boolean(isError && text));
+      }
+
+      function setLoginError(text) {
+        $("login-error").textContent = text || "";
+      }
+
+      function showLogin(message) {
+        $("shell").hidden = true;
+        $("login").hidden = false;
+        if (message) $("login-form").reset();
+        setLoginError(message || "");
+        $("password").focus();
+      }
+
+      function showShell() {
+        $("login").hidden = true;
+        $("shell").hidden = false;
+      }
+
+      function setNav(name) {
+        document.querySelectorAll("nav button").forEach((button) => {
+          if (button.dataset.view === name) button.setAttribute("aria-current", "page");
+          else button.removeAttribute("aria-current");
+        });
+      }
+
+      function showPanel(name) {
+        ["calendars", "syncs", "preview", "activity"].forEach((view) => {
+          $(view + "-view").hidden = view !== name;
+        });
+      }
+
+      function asList(data, key) {
+        if (Array.isArray(data)) return data;
+        if (data && Array.isArray(data[key])) return data[key];
+        return [];
+      }
+
+      function isOn(value) {
+        return value === true || value === 1 || value === "1";
+      }
+
+      function errorMessage(data, status) {
+        if (data && typeof data.error === "string" && data.error !== "needs review") return data.error;
+        if (data && typeof data.message === "string") return data.message;
+        if (status === 0) return "Network error. Check your connection and try again.";
+        return "Request failed (" + status + ").";
+      }
+
+      function handleError(err) {
+        if (err && err.status === 401) {
+          showLogin("Your session expired. Sign in again.");
+          return;
+        }
+        setStatus((err && err.message) || "Something went wrong.", true);
+      }
+
+      async function request(path, options) {
+        const opts = options || {};
+        const headers = { Accept: "application/json" };
+        const init = {
+          method: opts.method || "GET",
+          credentials: "same-origin",
+          headers: headers
+        };
+        if (opts.body !== undefined) {
+          headers["Content-Type"] = "application/json";
+          init.body = JSON.stringify(opts.body);
+        }
+        let response;
+        try {
+          response = await fetch(path, init);
+        } catch (networkError) {
+          const err = new Error("Network error. Check your connection and try again.");
+          err.status = 0;
+          throw err;
+        }
+        const text = await response.text();
+        let data = null;
+        if (text) {
+          try { data = JSON.parse(text); } catch (parseError) { data = null; }
+        }
+        if (!response.ok) {
+          const err = new Error(errorMessage(data, response.status));
+          err.status = response.status;
+          err.data = data;
+          throw err;
+        }
+        return data;
+      }
+
+      function providerLabel(provider) {
+        const names = { google: "Google", microsoft: "Microsoft", caldav: "CalDAV", ics: "ICS" };
+        return names[provider] || provider || "Account";
+      }
+
+      function directionLabel(value) {
+        if (value === "a_to_b") return "A to B";
+        if (value === "b_to_a") return "B to A";
+        if (value === "both") return "Both ways";
+        return value || "";
+      }
+
+      function directionArrow(value) {
+        if (value === "b_to_a") return " ← ";
+        if (value === "both") return " ↔ ";
+        return " → ";
+      }
+
+      function formatWhen(value) {
+        if (!value) return "";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return String(value);
+        return date.toLocaleString(undefined, {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit"
+        });
+      }
+
+      function calendarTitle(id) {
+        if (!id) return "Unknown calendar";
+        const found = state.calendars.find((cal) => cal.id === id);
+        if (!found) return String(id);
+        return found.title || "Untitled calendar";
+      }
+
+      function calendarChoiceLabel(cal) {
+        const account = state.accounts.find((item) => item.id === cal.account_id);
+        const who = account && account.label ? account.label : "Account";
+        return who + " — " + (cal.title || "Untitled calendar");
+      }
+
+      function sideTitle(flow, letter) {
+        const idKey = letter === "a" ? "calendar_a" : "calendar_b";
+        const titled = flow[idKey + "_title"];
+        if (typeof titled === "string" && titled) return titled;
+        const value = flow[idKey];
+        if (value && typeof value === "object") return value.title || value.label || "Calendar";
+        return calendarTitle(value);
+      }
+
+      function actionTitle(action) {
+        if (action.title) return action.title;
+        if (action.payload && action.payload.title) return action.payload.title;
+        return "Untitled";
+      }
+
+      function actionStart(action) {
+        if (action.start_rfc3339) return action.start_rfc3339;
+        if (action.payload && action.payload.start_rfc3339) return action.payload.start_rfc3339;
+        return "";
+      }
+
+      function tally(value, op, actions) {
+        if (typeof value === "number") return value;
+        if (Array.isArray(value)) return value.length;
+        return actions.filter((action) => action.op === op).length;
+      }
+
+      function deleteCount(data) {
+        if (!data || data.deletes == null) return null;
+        if (typeof data.deletes === "number") return data.deletes;
+        if (Array.isArray(data.deletes)) return data.deletes.length;
+        return null;
+      }
+
+      async function loadAccountsAndCalendars() {
+        const pair = await Promise.all([
+          request("/api/accounts"),
+          request("/api/calendars")
+        ]);
+        state.accounts = asList(pair[0], "accounts");
+        state.calendars = asList(pair[1], "calendars");
+      }
+
+      async function loadFlows() {
+        state.flows = asList(await request("/api/flows"), "flows");
+      }
+
+      async function loadActivityView() {
+        state.activity = asList(await request("/api/activity"), "activity");
+        if (!state.flows.length) {
+          try {
+            await loadFlows();
+          } catch (err) {
+            if (err.status === 401) throw err;
+          }
+        }
+      }
+
+      function renderAccounts() {
+        const root = $("account-list");
+        root.replaceChildren();
+        if (!state.accounts.length) {
+          const empty = document.createElement("p");
+          empty.className = "empty";
+          empty.textContent = "No accounts connected yet.";
+          root.appendChild(empty);
+          return;
+        }
+        state.accounts.forEach((account) => {
+          const section = document.createElement("section");
+          section.className = "account";
+          const head = document.createElement("div");
+          head.className = "account-head";
+          const title = document.createElement("h2");
+          title.textContent = account.label || "Untitled account";
+          const provider = document.createElement("span");
+          provider.className = "provider";
+          provider.textContent = providerLabel(account.provider);
+          head.append(title, provider);
+          if (account.id) {
+            const actions = document.createElement("div");
+            actions.className = "actions";
+            const find = document.createElement("button");
+            find.type = "button";
+            find.dataset.action = "discover";
+            find.dataset.id = account.id;
+            find.textContent = "Find calendars";
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.dataset.action = "delete-account";
+            remove.dataset.id = account.id;
+            remove.textContent = "Delete";
+            actions.append(find, remove);
+            head.appendChild(actions);
+          }
+          section.appendChild(head);
+          const calendars = state.calendars.filter((cal) => cal.account_id === account.id);
+          if (!calendars.length) {
+            const empty = document.createElement("p");
+            empty.className = "empty";
+            empty.textContent = "No calendars found for this account.";
+            section.appendChild(empty);
+          } else {
+            const list = document.createElement("ul");
+            list.className = "cal-list";
+            calendars.forEach((cal) => {
+              const item = document.createElement("li");
+              const name = document.createElement("span");
+              name.textContent = cal.title || "Untitled calendar";
+              const flag = document.createElement("span");
+              flag.className = "flag";
+              flag.textContent = isOn(cal.writable) ? "writable" : "read-only";
+              item.append(name, flag);
+              list.appendChild(item);
+            });
+            section.appendChild(list);
+          }
+          root.appendChild(section);
+        });
+      }
+
+      function renderFlows() {
+        const root = $("flow-list");
+        root.replaceChildren();
+        if (!state.flows.length) {
+          const empty = document.createElement("p");
+          empty.className = "empty";
+          empty.textContent = "No syncs yet.";
+          root.appendChild(empty);
+          return;
+        }
+        state.flows.forEach((flow) => {
+          const card = document.createElement("article");
+          card.className = "card";
+          const title = document.createElement("h2");
+          title.textContent = flow.name || "Untitled sync";
+          const pair = document.createElement("p");
+          pair.textContent = sideTitle(flow, "a") + directionArrow(flow.direction) + sideTitle(flow, "b");
+          const meta = document.createElement("p");
+          meta.className = "meta";
+          const bits = [
+            directionLabel(flow.direction),
+            flow.interval_minutes ? "Every " + flow.interval_minutes + " minutes" : "",
+            isOn(flow.enabled) ? "Enabled" : "Not enabled"
+          ].filter(Boolean);
+          meta.textContent = bits.join(" · ");
+          card.append(title, pair, meta);
+          if (flow.last_summary) {
+            const summary = document.createElement("p");
+            summary.className = "summary";
+            summary.textContent = flow.last_summary;
+            card.appendChild(summary);
+          }
+          if (flow.id) {
+            const preview = document.createElement("button");
+            preview.type = "button";
+            preview.dataset.action = "preview-flow";
+            preview.dataset.id = flow.id;
+            preview.textContent = "Preview";
+            card.appendChild(preview);
+          }
+          root.appendChild(card);
+        });
+      }
+
+      function renderActivity() {
+        const root = $("activity-list");
+        root.replaceChildren();
+        if (!state.activity.length) {
+          const empty = document.createElement("p");
+          empty.className = "empty";
+          empty.textContent = "No activity yet.";
+          root.appendChild(empty);
+          return;
+        }
+        const list = document.createElement("ul");
+        list.className = "activity";
+        state.activity.forEach((row) => {
+          const item = document.createElement("li");
+          const when = document.createElement("time");
+          if (row.at) when.dateTime = row.at;
+          when.textContent = formatWhen(row.at) || row.at || "";
+          const message = document.createElement("span");
+          let text = row.message || "";
+          if (row.flow_id) {
+            const flow = state.flows.find((item) => item.id === row.flow_id);
+            text = (flow && flow.name ? flow.name : row.flow_id) + " — " + text;
+          }
+          message.textContent = text;
+          item.append(when, message);
+          list.appendChild(item);
+        });
+        root.appendChild(list);
+      }
+
+      function renderPreview() {
+        const preview = state.preview || {};
+        const actions = Array.isArray(preview.actions) ? preview.actions : [];
+        const flow = state.flows.find((item) => item.id === state.previewId);
+        $("preview-title").textContent = flow && flow.name ? "Preview · " + flow.name : "Preview";
+        $("preview-counts").textContent = state.preview
+          ? "Creates " + tally(preview.creates, "create", actions) +
+            " · Updates " + tally(preview.updates, "update", actions) +
+            " · Deletes " + tally(preview.deletes, "delete", actions)
+          : "";
+        const list = $("preview-lines");
+        list.replaceChildren();
+        const shown = actions.slice(0, 50);
+        if (state.preview && !shown.length) {
+          const item = document.createElement("li");
+          item.className = "empty";
+          item.textContent = "No changes in this preview.";
+          list.appendChild(item);
+        }
+        shown.forEach((action) => {
+          const item = document.createElement("li");
+          const op = document.createElement("span");
+          op.className = "op";
+          op.textContent = action.op || "change";
+          const detail = document.createElement("span");
+          const parts = [actionTitle(action), calendarTitle(action.calendar_id)];
+          const when = actionStart(action);
+          if (when) parts.push(formatWhen(when));
+          detail.textContent = parts.join(" · ");
+          item.append(op, detail);
+          list.appendChild(item);
+        });
+        $("preview-more").textContent = actions.length > 50
+          ? "Showing the first 50 of " + actions.length + "."
+          : "";
+        $("apply").disabled = !state.preview;
+      }
+
+      function fillOneSelect(select, blockedId, keep) {
+        select.replaceChildren();
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Choose a calendar";
+        select.appendChild(placeholder);
+        state.calendars.forEach((cal) => {
+          if (!cal.id) return;
+          const option = document.createElement("option");
+          option.value = cal.id;
+          option.textContent = calendarChoiceLabel(cal);
+          if (blockedId && cal.id === blockedId) option.disabled = true;
+          select.appendChild(option);
+        });
+        if (keep && keep !== blockedId && state.calendars.some((cal) => cal.id === keep)) {
+          select.value = keep;
+        }
+      }
+
+      function fillCalendarSelects() {
+        const a = $("calendar-a");
+        const b = $("calendar-b");
+        const aVal = a.value;
+        const bVal = b.value;
+        fillOneSelect(a, bVal, aVal);
+        fillOneSelect(b, a.value, bVal);
+        const hint = $("flow-hint");
+        const submit = $("flow-form").querySelector("button[type=submit]");
+        if (state.calendars.length < 2) {
+          hint.hidden = false;
+          hint.textContent = "Add at least two calendars before creating a sync.";
+          submit.disabled = true;
+        } else {
+          hint.hidden = true;
+          hint.textContent = "";
+          submit.disabled = false;
+        }
+      }
+
+      function onCalendarPick(changed) {
+        const a = $("calendar-a");
+        const b = $("calendar-b");
+        if (a.value && a.value === b.value) {
+          if (changed === "a") b.value = "";
+          else a.value = "";
+        }
+        fillCalendarSelects();
+      }
+
+      async function showView(name) {
+        setStatus("");
+        if (name === "calendars") await loadAccountsAndCalendars();
+        else if (name === "syncs") await Promise.all([loadAccountsAndCalendars(), loadFlows()]);
+        else if (name === "activity") await loadActivityView();
+        state.view = name;
+        state.previewId = null;
+        state.preview = null;
+        showShell();
+        setNav(name);
+        showPanel(name);
+        if (name === "calendars") renderAccounts();
+        if (name === "syncs") {
+          renderFlows();
+          fillCalendarSelects();
+        }
+        if (name === "activity") renderActivity();
+      }
+
+      async function openPreview(id) {
+        setStatus("");
+        if (!state.calendars.length) {
+          try {
+            await loadAccountsAndCalendars();
+          } catch (err) {
+            if (err.status === 401) throw err;
+          }
+        }
+        const preview = await request("/api/flows/" + encodeURIComponent(id) + "/preview", { method: "POST" });
+        state.previewId = id;
+        state.preview = preview;
+        state.view = "preview";
+        showShell();
+        setNav("syncs");
+        showPanel("preview");
+        renderPreview();
+      }
+
+      $("login-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const submit = event.currentTarget.querySelector("button[type=submit]");
+        const password = new FormData(event.currentTarget).get("password");
+        setLoginError("");
+        submit.disabled = true;
+        try {
+          await request("/login", { method: "POST", body: { password: password } });
+          event.currentTarget.reset();
+          await showView("calendars");
+        } catch (err) {
+          if (err.status === 401) {
+            const serverText = err.data && typeof err.data.error === "string" ? err.data.error : "";
+            setLoginError(serverText || "That password was not accepted.");
+          } else if (!$("shell").hidden) {
+            handleError(err);
+          } else {
+            setLoginError(err.message);
+          }
+        } finally {
+          submit.disabled = false;
+        }
+      });
+
+      document.querySelectorAll("nav button").forEach((button) => {
+        button.addEventListener("click", () => {
+          showView(button.dataset.view).catch(handleError);
+        });
+      });
+
+      $("logout").addEventListener("click", async () => {
+        const button = $("logout");
+        button.disabled = true;
+        setStatus("");
+        try {
+          await request("/logout", { method: "POST" });
+          state.accounts = [];
+          state.calendars = [];
+          state.flows = [];
+          state.activity = [];
+          state.preview = null;
+          state.previewId = null;
+          showLogin();
+        } catch (err) {
+          handleError(err);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      $("connect-google").addEventListener("click", () => {
+        window.location = "/oauth/google/start";
+      });
+
+      $("connect-microsoft").addEventListener("click", () => {
+        window.location = "/oauth/microsoft/start";
+      });
+
+      $("account-list").addEventListener("click", async (event) => {
+        const button = event.target.closest("button");
+        if (!button || !button.dataset.id) return;
+        button.disabled = true;
+        setStatus("");
+        try {
+          if (button.dataset.action === "discover") {
+            await request("/api/accounts/" + encodeURIComponent(button.dataset.id) + "/discover", { method: "POST" });
+            setStatus("Calendars updated.");
+          } else if (button.dataset.action === "delete-account") {
+            await request("/api/accounts/" + encodeURIComponent(button.dataset.id), { method: "DELETE" });
+            setStatus("Account removed.");
+          } else {
+            button.disabled = false;
+            return;
+          }
+          await loadAccountsAndCalendars();
+          renderAccounts();
+        } catch (err) {
+          button.disabled = false;
+          handleError(err);
+        }
+      });
+
+      $("caldav-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const data = new FormData(form);
+        const body = {
+          label: String(data.get("label") || "").trim(),
+          server_url: String(data.get("server_url") || "").trim(),
+          username: String(data.get("username") || "").trim(),
+          password: String(data.get("password") || "")
+        };
+        const submit = form.querySelector("button[type=submit]");
+        submit.disabled = true;
+        setStatus("");
+        try {
+          await request("/api/accounts/caldav", { method: "POST", body: body });
+          form.reset();
+          await loadAccountsAndCalendars();
+          renderAccounts();
+          setStatus("CalDAV account added.");
+        } catch (err) {
+          handleError(err);
+        } finally {
+          submit.disabled = false;
+        }
+      });
+
+      $("ics-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const data = new FormData(form);
+        const body = {
+          label: String(data.get("label") || "").trim(),
+          url: String(data.get("url") || "").trim()
+        };
+        if (body.url.toLowerCase().indexOf("https://") !== 0) {
+          setStatus("The ICS address must be an https URL.", true);
+          return;
+        }
+        const submit = form.querySelector("button[type=submit]");
+        submit.disabled = true;
+        setStatus("");
+        try {
+          await request("/api/accounts/ics", { method: "POST", body: body });
+          form.reset();
+          await loadAccountsAndCalendars();
+          renderAccounts();
+          setStatus("ICS feed added.");
+        } catch (err) {
+          handleError(err);
+        } finally {
+          submit.disabled = false;
+        }
+      });
+
+      $("new-sync").addEventListener("click", () => {
+        $("flow-form").hidden = false;
+        fillCalendarSelects();
+        $("flow-name").focus();
+      });
+
+      $("flow-cancel").addEventListener("click", () => {
+        $("flow-form").reset();
+        $("flow-form").hidden = true;
+        setStatus("");
+      });
+
+      $("calendar-a").addEventListener("change", () => onCalendarPick("a"));
+      $("calendar-b").addEventListener("change", () => onCalendarPick("b"));
+
+      $("flow-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const data = new FormData(form);
+        const body = {
+          name: String(data.get("name") || "").trim(),
+          calendar_a: String(data.get("calendar_a") || ""),
+          calendar_b: String(data.get("calendar_b") || ""),
+          direction: String(data.get("direction") || "a_to_b"),
+          busy_only: data.get("busy_only") === "true",
+          propagate_deletes: data.get("propagate_deletes") === "true",
+          ignore_all_day: data.get("ignore_all_day") === "true",
+          interval_minutes: Number(data.get("interval_minutes"))
+        };
+        if (!body.name) {
+          setStatus("Name the sync before saving.", true);
+          return;
+        }
+        if (!body.calendar_a || !body.calendar_b || body.calendar_a === body.calendar_b) {
+          setStatus("Choose two different calendars.", true);
+          return;
+        }
+        const submit = form.querySelector("button[type=submit]");
+        submit.disabled = true;
+        setStatus("");
+        try {
+          const created = await request("/api/flows", { method: "POST", body: body });
+          const id = created && created.id ? created.id : created && created.flow && created.flow.id;
+          form.reset();
+          form.hidden = true;
+          await loadFlows();
+          renderFlows();
+          if (!id) {
+            setStatus("Sync saved, but no id came back to preview.", true);
+            return;
+          }
+          await openPreview(id);
+        } catch (err) {
+          handleError(err);
+        } finally {
+          submit.disabled = false;
+        }
+      });
+
+      $("flow-list").addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-action='preview-flow']");
+        if (!button) return;
+        openPreview(button.dataset.id).catch(handleError);
+      });
+
+      $("back-syncs").addEventListener("click", () => {
+        showView("syncs").catch(handleError);
+      });
+
+      $("apply").addEventListener("click", async () => {
+        if (!state.previewId) return;
+        const id = state.previewId;
+        const button = $("apply");
+        button.disabled = true;
+        setStatus("");
+        try {
+          await request("/api/flows/" + encodeURIComponent(id) + "/apply", { method: "POST" });
+        } catch (err) {
+          button.disabled = false;
+          if (err.status === 409 && err.data && err.data.error === "needs review") {
+            const count = deleteCount(err.data);
+            setStatus(
+              count == null
+                ? "This run was refused because it would delete too many events."
+                : "This run was refused because it would delete too many events (" + count + ").",
+              true
+            );
+            return;
+          }
+          handleError(err);
+          return;
+        }
+        try {
+          await showView("syncs");
+          setStatus("Changes applied.");
+        } catch (err) {
+          state.preview = null;
+          state.previewId = null;
+          handleError(err);
+        }
+      });
+
+      showView("calendars").catch((err) => {
+        if (err && err.status === 401) showLogin();
+        else {
+          showLogin();
+          setLoginError((err && err.message) || "Could not reach Flock.");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+name = "flock"
+main = "crates/worker/build/worker/shim.mjs"
+compatibility_date = "2026-11-27"
+
+[build]
+command = "cargo install -q worker-build && cd crates/worker && worker-build --release"
+
+[build.upload]
+dir = "crates/worker/build/worker"
+format = "modules"
+main = "./shim.mjs"
+
+[[build.upload.rules]]
+globs = ["**/*.wasm"]
+type = "CompiledWasm"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "flock"
+database_id = "local-dev-placeholder"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["*/15 * * * *"]
