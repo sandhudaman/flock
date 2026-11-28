@@ -947,13 +947,14 @@
 
       $("login-form").addEventListener("submit", async (event) => {
         event.preventDefault();
-        const submit = event.currentTarget.querySelector("button[type=submit]");
-        const password = new FormData(event.currentTarget).get("password");
+        const form = event.currentTarget;
+        const submit = form.querySelector("button[type=submit]");
+        const password = new FormData(form).get("password");
         setLoginError("");
         submit.disabled = true;
         try {
           await request("/login", { method: "POST", body: { password: password } });
-          event.currentTarget.reset();
+          form.reset();
           await showView("calendars");
         } catch (err) {
           if (err.status === 401) {
